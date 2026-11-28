@@ -25,15 +25,22 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug
-
-      - name: Run Unit Tests
-        run: gradle testDebugUnitTest
+      - name: Locate Gradle Project & Build APK
+        run: |
+          GRADLE_DIR=$(find . -name "settings.gradle*" -exec dirname {} \; | head -n 1)
+          if [ -z "$GRADLE_DIR" ]; then
+            echo "Error: No settings.gradle or settings.gradle.kts found anywhere in the repo!"
+            ls -la
+            exit 1
+          fi
+          echo "Found Gradle project in: $GRADLE_DIR"
+          cd "$GRADLE_DIR"
+          gradle assembleDebug
+          gradle testDebugUnitTest
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: vynzo-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
           
